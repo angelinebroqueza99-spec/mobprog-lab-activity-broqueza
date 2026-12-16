@@ -1,94 +1,274 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../constants.dart';
+
+import '../widgets/custom_button.dart';
+import '../widgets/custom_info.dart';
+import '../widgets/post_card.dart';
 import '../widgets/custom_text.dart';
 
-class ProfileScreen extends StatelessWidget {
+import '../constants.dart';
+
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
-  // Change these to your own details
-  static const String _name = 'Angeline Broqueza';
-  static const String _bio = 'BSIT Student at National University';
-  static const String _avatar = 'assets/images/avatar1.png';
-  static const String _cover = 'assets/images/campus.png';
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
 
+class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          // Cover photo + profile picture
-          Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.bottomCenter,
+    return DefaultTabController(
+      length: 3,
+      child: Container(
+        color: Colors.white,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Image.asset(
-                _cover,
-                width: double.infinity,
-                height: 160.h,
-                fit: BoxFit.cover,
-              ),
-              Positioned(
-                bottom: -50.h,
-                child: CircleAvatar(
-                  radius: 55.r,
-                  backgroundColor: Colors.white,
-                  child: CircleAvatar(
-                    radius: 50.r,
-                    backgroundImage: const AssetImage(_avatar),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    height: 200,
+                    decoration: const BoxDecoration(
+                      color: Colors.grey,
+                      image: DecorationImage(
+                        image: AssetImage('assets/images/campus.png'),
+                        fit: BoxFit.cover,
+                      ),
+                    ),
                   ),
+                  Positioned(
+                    bottom: -50,
+                    left: ScreenUtil().setWidth(20),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        const CircleAvatar(
+                          radius: 50,
+                          backgroundImage:
+                              AssetImage('assets/images/avatar1.png'),
+                        ),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: CircleAvatar(
+                            radius: 15,
+                            backgroundColor: Colors.grey[300],
+                            child: const Icon(
+                              Icons.camera_alt,
+                              size: 18,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: ScreenUtil().setHeight(55)),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: ScreenUtil().setWidth(20),
                 ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CustomText(
+                      text: 'Angeline Broqueza',
+                      fontWeight: FontWeight.bold,
+                      fontSize: ScreenUtil().setSp(20),
+                      color: Colors.black,
+                    ),
+                    SizedBox(height: ScreenUtil().setHeight(5)),
+                    Row(
+                      children: [
+                        CustomText(
+                          text: '1.2K',
+                          fontSize: ScreenUtil().setSp(15),
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        SizedBox(width: ScreenUtil().setWidth(10)),
+                        CustomText(
+                          text: 'followers',
+                          fontSize: ScreenUtil().setSp(15),
+                          color: Colors.grey,
+                          fontWeight: FontWeight.w100,
+                        ),
+                        SizedBox(width: ScreenUtil().setWidth(5)),
+                        Icon(
+                          Icons.circle,
+                          size: ScreenUtil().setSp(5),
+                          color: Colors.grey,
+                        ),
+                        SizedBox(width: ScreenUtil().setWidth(5)),
+                        CustomText(
+                          text: '350',
+                          fontSize: ScreenUtil().setSp(15),
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        SizedBox(width: ScreenUtil().setWidth(10)),
+                        CustomText(
+                          text: 'following',
+                          fontSize: ScreenUtil().setSp(15),
+                          color: Colors.grey,
+                          fontWeight: FontWeight.w100,
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: ScreenUtil().setHeight(10)),
+                    Row(
+                      children: [
+                        CustomButton(buttonName: 'Follow', onPressed: () {}),
+                        SizedBox(width: ScreenUtil().setWidth(10)),
+                        CustomButton(
+                          buttonName: 'Message',
+                          onPressed: () {},
+                          buttonType: 'outlined',
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: ScreenUtil().setHeight(10)),
+              TabBar(
+                indicatorColor: appPrimary,
+                tabs: [
+                  Tab(
+                    child: CustomText(
+                      text: 'Posts',
+                      fontSize: ScreenUtil().setSp(15),
+                      color: Colors.black,
+                    ),
+                  ),
+                  Tab(
+                    child: CustomText(
+                      text: 'About',
+                      fontSize: ScreenUtil().setSp(15),
+                      color: Colors.black,
+                    ),
+                  ),
+                  Tab(
+                    child: CustomText(
+                      text: 'Photos',
+                      fontSize: ScreenUtil().setSp(15),
+                      color: Colors.black,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(
+                height: ScreenUtil().setHeight(2000),
+                child: TabBarView(children: [_posts(), _about(), _photos()]),
               ),
             ],
           ),
-          SizedBox(height: 60.h),
+        ),
+      ),
+    );
+  }
 
-          CustomText(
-            text: _name,
-            fontSize: 22.sp,
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
-          ),
-          SizedBox(height: 4.h),
-          CustomText(
-            text: _bio,
-            fontSize: 13.sp,
-            color: Colors.grey,
-          ),
-          SizedBox(height: 16.h),
+  Widget _posts() {
+    return Column(
+      children: const [
+        PostCard(
+          userName: 'Angeline Broqueza',
+          postContent: 'Kamusta',
+          numOfLikes: 100,
+          date: 'December 4',
+          avatarUrl: 'assets/images/avatar1.png',
+        ),
+        PostCard(
+          userName: 'Angeline Broqueza',
+          postContent: 'Exploring Flutter network images and custom widgets!',
+          numOfLikes: 100,
+          date: 'December 4',
+          hasImage: true,
+          imageUrl: 'https://picsum.photos/id/237/600/400',
+          avatarUrl: 'assets/images/avatar1.png',
+        ),
+        PostCard(
+          userName: 'Angeline Broqueza',
+          postContent: 'Testing local asset image in PostCard.',
+          numOfLikes: 100,
+          date: 'December 3',
+          hasImage: true,
+          imageUrl: 'assets/images/campus.png',
+          avatarUrl: 'assets/images/avatar1.png',
+        ),
+      ],
+    );
+  }
 
-          // Edit profile button
-          ElevatedButton.icon(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Edit profile tapped')),
-              );
-            },
-            icon: const Icon(Icons.edit, size: 18),
-            label: const Text('Edit Profile'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: appPrimary,
-              foregroundColor: Colors.white,
+  Widget _about() {
+    return Column(
+      children: [
+        const CustomInformation(
+          name: 'Studies',
+          post: 'National University',
+          description: 'BSIT',
+          postPrefix: '',
+          showMenu: false,
+          imageUrl: 'https://picsum.photos/id/1062/200/200',
+        ),
+        const CustomInformation(
+          name: 'Lives in',
+          post: 'Manila',
+          description: 'since 2016',
+          postPrefix: '',
+          showMenu: false,
+          imageUrl: 'assets/images/campus.png',
+        ),
+        CustomInformation(
+          name: 'Interests',
+          post: 'K-dramas and K-pop',
+          description: 'always watching',
+          postPrefix: '',
+          showMenu: false,
+          icon: Icon(Icons.favorite, size: ScreenUtil().setSp(35)),
+        ),
+      ],
+    );
+  }
+
+  Widget _photos() {
+    return GridView.count(
+      primary: false,
+      padding: const EdgeInsets.all(20),
+      crossAxisSpacing: 10,
+      mainAxisSpacing: 10,
+      crossAxisCount: 2,
+      children: <Widget>[
+        Image.network(
+          'https://picsum.photos/id/237/400/400',
+          fit: BoxFit.cover,
+        ),
+        Container(
+          padding: const EdgeInsets.all(8),
+          color: Colors.teal[100],
+          child: Image.asset('assets/images/campus.png', fit: BoxFit.cover),
+        ),
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.teal[200],
+            image: const DecorationImage(
+              image: NetworkImage('https://picsum.photos/id/1074/400/400'),
+              fit: BoxFit.cover,
             ),
           ),
-          SizedBox(height: 20.h),
-          const Divider(),
-
-          // Info rows
-          const ListTile(
-            leading: Icon(Icons.school, color: appPrimary),
-            title: Text('Studies at National University'),
-          ),
-          const ListTile(
-            leading: Icon(Icons.location_on, color: appPrimary),
-            title: Text('Manila, Philippines'),
-          ),
-          const ListTile(
-            leading: Icon(Icons.cake, color: appPrimary),
-            title: Text('Joined December 2016'),
-          ),
-        ],
-      ),
+        ),
+        Container(
+          padding: const EdgeInsets.all(8),
+          color: Colors.teal[300],
+          child: Image.asset('assets/images/coffee.png', fit: BoxFit.cover),
+        ),
+      ],
     );
   }
 }

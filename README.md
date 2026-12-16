@@ -1,21 +1,16 @@
-# Lab Activity 2: Discussion
 
-## Managing Posts and Notifications
+# Lab Activity 3: Discussion
 
-In `newsfeed_screen.dart`, I stored 10 posts in a `const` list (with username, content, date, likes, `hasImage`, avatar path, and optional image path) and rendered them via `ListView.builder` using a reusable `NewsFeedCard` widget. In `notification_screen.dart`, I stored 20 notification records (`name`, `post`, `description`) in a `const` list rendered with `ListView.separated` (`Divider`) and a reusable `Notification` widget from `widgets/notification.dart`. All text uses a `CustomText` widget to keep font styling centralized.
+## Integrating the widgets into the Profile screen
 
-## Enhancements
+For this activity I added a Profile screen to my BConnect app and reused the widgets I built in Lab 2 instead of writing new layouts. `PostCard` (renamed from `NewsFeedCard`) displays the posts in the Posts tab, and `CustomInformation` (renamed from `Notification`) displays the rows in the About tab. It is the same widget the Notifications screen uses. I also created a reusable `CustomButton` that can be elevated, outlined or text, and I used it for the Follow and Message buttons.
 
-* **General Enhancement:** Added 10 posts and 20 notifications driven by lists so items can be added or removed without changing layout code.
-* **Dynamic Post (`NewsFeedCard`):** Passed `userName`, `postContent`, `date`, `numOfLikes`, `hasImage`, `imageUrl`, and `avatarUrl` through the constructor. Hidden/empty images show a small space or `Placeholder` when missing, paths starting with `assets/` use `Image.asset` while others use `Image.network`, and the action buttons update likes or trigger a `SnackBar` for comments and shares.
-* **Dynamic AppBar Title:** Mapped `_appBarTitles[_selectedIndex]` in `home_screen.dart` to update with the active tab.
-* **Bottom Navigation (`BConnect`):** Added Home, Friends, Notifications, and Profile tabs in a `PageView` with `BottomNavigationBarType.fixed`. `ProfileScreen` has its own screen, while Friends uses a `_SimplePage` placeholder. Set the app name to **BConnect** in `main.dart` and `_appBarTitles`.
-* **Color Palette:** Defined `appPrimary`, `appSecondary`, `appDarkPrimary`, `appLightPrimary`, and `appTextWhite` in `constants.dart`, applying them across widgets and `main.dart`'s theme and `ColorScheme` seed.
+The Profile screen uses a `DefaultTabController` with a `TabBar` and `TabBarView` for Posts, About and Photos. Each tab is built by its own method (`_posts()`, `_about()`, `_photos()`), and the Photos tab uses `GridView.count`. I customized the name, the followers and following counts, and the About details, and the Profile screen is connected to the bottom navigation bar.
 
-## Challenges and Solutions
+## Challenges and how I addressed them
 
-* **Nav & Page Sync:** Used one `_selectedIndex` shared by `_onTappedBar` (`jumpToPage`), `onPageChanged`, and `_appBarTitles`.
-* **4+ Nav Items:** Set `type: BottomNavigationBarType.fixed`.
-* **Missing/Broken Images:** Checked `hasImage` and path emptiness with fallbacks, plus `errorBuilder` for network images.
-* **Naming Conflict:** Imported `widgets/notification.dart` as `notif` (`notif.Notification`) to avoid colliding with Flutter's `Notification`.
-* **Responsive Layout:** Used `flutter_screenutil` (`ScreenUtilInit`, `.sp`, `.w`, `.h`, `.r`) and `Expanded` in notification rows to prevent overflow.
+1. **Renaming the files and classes.** After renaming `newsfeed_card.dart` and `notification.dart`, the imports and class names in the screens broke. I renamed the classes, updated the imports, and checked the Problems tab until there were no errors.
+2. **Asset and network images.** `Image.asset` and `Image.network` are different widgets, so I check whether the path starts with `http`. I also added an `errorBuilder` and fallback icons so an empty or broken image does not crash the app.
+3. **Reusing one widget for different content.** `CustomInformation` was made for notifications and showed "Posted:" before the text. I added optional parameters (`postPrefix`, `showMenu`, `icon`, `imageUrl`) so it also works for the About tab without breaking the Notifications screen.
+4. **Scrolling inside tabs.** A `TabBarView` needs a fixed height inside a `SingleChildScrollView`, so I gave it a set height and used `primary: false` on the `GridView` to avoid scroll conflicts.
+5. **Emulator install error.** The app built correctly, but the emulator failed to install it with an ADB "Broken pipe" error. I fixed it by restarting and cold booting the emulator. Running the app in Chrome also worked as a backup.

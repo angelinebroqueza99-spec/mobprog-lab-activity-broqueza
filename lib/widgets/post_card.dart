@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import 'custom_text.dart';
 
-class NewsFeedCard extends StatefulWidget {
+class PostCard extends StatefulWidget {
   final String userName;
   final String postContent;
   final String date;
@@ -12,7 +12,7 @@ class NewsFeedCard extends StatefulWidget {
   final String? imageUrl;
   final String? avatarUrl;
 
-  const NewsFeedCard({
+  const PostCard({
     super.key,
     required this.userName,
     required this.postContent,
@@ -24,10 +24,10 @@ class NewsFeedCard extends StatefulWidget {
   });
 
   @override
-  State<NewsFeedCard> createState() => _NewsFeedCardState();
+  State<PostCard> createState() => _PostCardState();
 }
 
-class _NewsFeedCardState extends State<NewsFeedCard> {
+class _PostCardState extends State<PostCard> {
   late int _likesCount;
   bool _isLiked = false;
 
@@ -49,9 +49,9 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
     final hasAvatar = path != null && path.isNotEmpty;
     ImageProvider? provider;
     if (hasAvatar) {
-      provider = path.startsWith('assets/')
-          ? AssetImage(path)
-          : NetworkImage(path) as ImageProvider;
+      provider = path.startsWith('http')
+          ? NetworkImage(path) as ImageProvider
+          : AssetImage(path);
     }
     return CircleAvatar(
       radius: radius.r,
@@ -76,12 +76,21 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
     if (path != null && path.isNotEmpty) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(6.r),
-        child: path.startsWith('assets/')
+        child: !path.startsWith('http')
             ? Image.asset(
                 path,
                 width: double.infinity,
                 height: 220.h,
                 fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    height: 220.h,
+                    color: Colors.grey[200],
+                    alignment: Alignment.center,
+                    child: const Icon(Icons.broken_image,
+                        size: 40, color: Colors.grey),
+                  );
+                },
               )
             : Image.network(
                 path,
